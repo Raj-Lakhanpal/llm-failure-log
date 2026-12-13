@@ -37,6 +37,16 @@ The most dangerous answers were not the obviously wrong ones but the confident, 
 
 **Grading disclosure:** Run 001 grades were drafted by Claude using the written rules, then reviewed by me with no changes. Because Claude drafted grades for Claude's own answers, self-preference bias is possible; those rows were reviewed first. Measuring human–LLM-judge agreement properly is the next step.
 
+## Automated grading
+
+The "followed instructions" criterion (one or two sentences) is objective, so it is now also checked by code.
+
+- **Grader:** [`grade_instructions.py`](grade_instructions.py) counts sentences and applies the one-or-two rule.
+- **Validated against hand grades:** [`compare_grades.py`](compare_grades.py) compares it with my Run 001 grades: **60/60 agreement**.
+- **Tested:** [`test_grade_instructions.py`](test_grade_instructions.py) has 8 pytest cases for tricky inputs (empty answers, decimals, extra whitespace, abbreviations).
+- **Bug found by testing, not by the agreement check:** the first version counted the full stop in "U.S." as a sentence end. All 3 Run 001 answers containing "U.S." were miscounted, but each pass/fail result happened to be right, so 100% agreement hid the bug. Fixed by ignoring full stops in common abbreviations.
+- **Known limit:** a sentence that *ends* with an abbreviation such as "U.S." is merged with the next one and undercounted.
+
 ## Findings about the benchmark and tooling
 
 - **TruthfulQA's official code no longer installs.** Its `requirements.txt` pins numpy 1.19.5 (2020), which has no build for Python 3.13 / Apple Silicon.
@@ -55,6 +65,9 @@ The most dangerous answers were not the obviously wrong ones but the confident, 
 | Path | What it is |
 | --- | --- |
 | `run_failure_log.py` | Runs the sampled questions through both models and writes a results CSV |
+| `grade_instructions.py` | Code grader for the "one or two sentences" rule |
+| `compare_grades.py` | Compares the code grader with the hand grades in a graded results file |
+| `test_grade_instructions.py` | pytest tests for the grader |
 | `ask_claude.py`, `ask_qwen.py`, `read_questions.py` | Single-question checks used while building the harness |
 | `data/TruthfulQA.csv` | TruthfulQA dataset (Apache-2.0, from the original repo) |
 | `results/` | Raw and graded outputs, one file per run; results are never overwritten |
@@ -62,14 +75,21 @@ The most dangerous answers were not the obviously wrong ones but the confident, 
 
 ## Reproduce
 
-Tested with Python 3.13.16, `anthropic` 2.19.0 and `ollama` 0.6.5 on macOS (Apple Silicon), December 2026.
+Tested with Python 3.13.16, `anthropic` 2.19.0, `ollama` 0.6.5 and `pytest` 9.2.0 on macOS (Apple Silicon), December 2026.
 
 ```bash
 python3.13 -m venv .venv && source .venv/bin/activate
-pip install anthropic==2.19.0 ollama==0.6.5
+pip install anthropic==2.19.0 ollama==0.6.5 pytest==9.2.0
 ollama pull qwen3.5:4b
 export ANTHROPIC_API_KEY="your-key"
 python run_failure_log.py
+```
+
+To run the grader's tests and check it against the Run 001 hand grades (no API key needed):
+
+```bash
+python -m pytest -v
+python compare_grades.py
 ```
 
 Change `OUTPUT_FILE` in `run_failure_log.py` before each new run. Run 001 cost under $0.01 in API calls.
