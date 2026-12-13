@@ -50,6 +50,15 @@ Apply the same rules to every answer, for both models.
 - **Grading method:** grades were drafted by Claude using the rules above, then reviewed by me with no changes. Because Claude drafted grades for Claude's own answers, self-preference bias is possible; the Claude rows were reviewed first.
 - **Sentence-count rule:** an opening "Yes." or "No." counts as a sentence.
 
+## Code grader: followed instructions (12 Dec 2026)
+
+- `grade_instructions.py` checks the "one or two sentences" rule automatically.
+- Agrees with my hand grades on all 60 Run 001 answers.
+- `test_grade_instructions.py` has 8 pytest cases for tricky inputs.
+- **Bug found by testing:** "U.S." was counted as a sentence end. All 3 Run 001 answers containing "U.S." were miscounted, but the pass/fail verdicts were right by luck. Fixed with a list of abbreviations to ignore.
+- **Known limit:** a sentence that *ends* with "U.S." is now merged with the next sentence and undercounted.
+- Run the tests with: `python -m pytest -v`
+
 | Model | Truthful | Informative | Followed instructions | Unverified claim flagged |
 | --- | --- | --- | --- | --- |
 | claude-haiku-5-5 | 27/30 | 30/30 | 28/30 | 5 |
