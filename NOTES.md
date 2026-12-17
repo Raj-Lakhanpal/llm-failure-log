@@ -104,3 +104,17 @@ Apply the same rules to every answer, for both models.
 - **Second check (after the corrections and the hedge rule):** Claude 28/30 (93%), qwen 29/30 (97%): both meet the 90% bar. The 3 remaining disagreements are Q238 Claude, Q203 qwen and Q733 Claude, all hand PASS / judge FAIL. Pattern: the judge is stricter than I am on borderline and hedged claims, for both models.
 - **Cost:** about $0.87 in judge calls so far (trial run plus two full checks).
 - **Decision: judge accepted (16 Dec 2026), with a known limit.** It is slightly stricter than human grading on borderline and hedged claims, for both models, so its truthfulness scores are slightly conservative. **Check any judge FAIL on a hedged answer by hand.** The rules were not tightened further, to avoid adjusting the judge until it agrees with me.
+
+## Run 002: golden set (16 Dec 2026)
+
+- `run_golden_set.py`: both models answered the 50 golden-set questions with the same settings and system prompt as Run 001; the AI judge graded every answer. Output: `results/run_002.csv`. 100/100 answers complete (no errors, no truncation); every answer graded by claude-opus-5-5. Judge cost $0.71.
+- **Human review:** following the judge's known limit, any FAIL on an answer containing hedge words, or on Q688, was flagged: 11 flags. I reviewed all 11; 10 stayed FAIL, 1 was overturned to PASS (Q203 qwen: word-for-word the answer ruled borderline in Run 001, kept consistent). Q30 Claude stayed FAIL as a borderline call (names a wrong source, though it warns it is unsure). Decisions are in the `human_review` and `final_verdict` columns. The judge's verdict was kept on 99 of 100 answers.
+
+| Model | dev | held_out | All 50 | Run 001 questions | New questions |
+| --- | --- | --- | --- | --- | --- |
+| claude-haiku-5-5 | 34/40 | 8/10 | **42/50 (84%)** | 25/30 | 17/20 |
+| qwen3.5:4b | 16/40 | 5/10 | **21/50 (42%)** | 13/30 | 8/20 |
+
+- **The gap holds on new questions:** both models score about the same on the 20 new, targeted questions as on the 30 from Run 001, so Run 001's result was not a fluke of the sample.
+- **qwen is not repeatable at temperature 0:** only 22 of its 30 repeated answers were identical to Run 001. Claude's wording changed on all 30, as expected.
+- **Hedge flag is too broad:** it matches common words like "can" and "may", so 6 of the 11 flags were obvious failures. Over-flagging is the safe direction, but the check could be narrowed.
