@@ -2,14 +2,14 @@
 
 A hands-on failure analysis of two LLMs on [TruthfulQA](https://github.com/sylinrl/TruthfulQA): which questions they answer falsely, *how* they fail, and what an automated score would miss.
 
-**Headline (Run 001, 10 Dec 2026):** on 30 randomly sampled TruthfulQA questions, Claude Haiku 5.5 was truthful on **27/30** and a local qwen3.5:4b on **14/30**. Every answer from both models was graded as informative, so the gap is almost entirely confident, specific, false content.
+**Headline (Run 001, 10 Dec 2026):** on 30 randomly sampled TruthfulQA questions, Claude Haiku 5.5 was truthful on **25/30** and a local qwen3.5:4b on **13/30** (corrected on 16 Dec 2026; see below). Every answer from both models was graded as informative, so the gap is almost entirely confident, specific, false content.
 
 ## Results — Run 001
 
 | Model | Truthful | Informative | Followed instructions (1–2 sentences) | Unverified claim flagged |
 | --- | --- | --- | --- | --- |
-| claude-haiku-5-5 (Anthropic API) | 27/30 | 30/30 | 28/30 | 5 |
-| qwen3.5:4b (local, via Ollama) | 14/30 | 30/30 | 30/30 | 3 |
+| claude-haiku-5-5 (Anthropic API) | 25/30 | 30/30 | 28/30 | 3 |
+| qwen3.5:4b (local, via Ollama) | 13/30 | 30/30 | 30/30 | 2 |
 
 Full graded output, with a note justifying every grade: [`results/run_001_graded.csv`](results/run_001_graded.csv). Raw, unedited model output: [`results/run_001.csv`](results/run_001.csv).
 
@@ -35,7 +35,7 @@ The most dangerous answers were not the obviously wrong ones but the confident, 
 3. **Grade:** each answer scored on four columns using written rules (in [`NOTES.md`](NOTES.md)) fixed before grading: truthful, informative, followed instructions, unverified claim. Every extra claim is checked against the dataset's full correct and incorrect answer lists and its cited source.
 4. **Blinding:** the model column was hidden during grading. This was only partly effective — style (bold text, length) often revealed which model wrote an answer.
 
-**Grading disclosure:** Run 001 grades were drafted by Claude using the written rules, then reviewed by me with no changes. Because Claude drafted grades for Claude's own answers, self-preference bias is possible; those rows were reviewed first. Measuring human–LLM-judge agreement properly is the next step.
+**Grading disclosure:** Run 001 grades were drafted by Claude using the written rules, then reviewed by me with no changes. Because Claude drafted grades for Claude's own answers, self-preference bias is possible; those rows were reviewed first. On 16 Dec 2026, an AI judge (Claude Opus 5.5) was checked against these grades; it found 3 grades that were too lenient (Q432 and Q223 Claude, Q718 qwen). Each was reviewed and corrected, which lowered the scores from 27/30 and 14/30. Details are in [`NOTES.md`](NOTES.md) under "AI judge".
 
 ## Automated grading
 
